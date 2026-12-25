@@ -17,7 +17,7 @@
       <div class="form-fields">
         <div class="field">
           <label for="item-name">Item name</label>
-          <input id="item-name" name="name" type="text" [(ngModel)]="draft.name" maxlength="120" required>
+          <input #nameInput id="item-name" name="name" type="text" [(ngModel)]="draft.name" maxlength="120" required>
         </div>
         <div class="field quantity-field">
           <label for="item-quantity">Quantity</label>

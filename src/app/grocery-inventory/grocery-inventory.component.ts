@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,6 +13,7 @@ import { GroceryInventoryService, GroceryItem, GroceryItemInput, GroceryStatus }
   styleUrl: './grocery-inventory.component.css',
 })
 export class GroceryInventoryComponent implements OnInit {
+  @ViewChild('nameInput') private nameInput!: ElementRef<HTMLInputElement>;
   readonly items = signal<GroceryItem[]>([]);
   readonly loading = signal(true);
   readonly saving = signal(false);
@@ -84,6 +85,8 @@ export class GroceryInventoryComponent implements OnInit {
     this.editingItemId.set(item.id);
     this.draft = { name: item.name, quantity: item.quantity, status: item.status };
     this.error.set('');
+    this.nameInput.nativeElement.focus({ preventScroll: true });
+    this.nameInput.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   deleteItem(item: GroceryItem): void {
