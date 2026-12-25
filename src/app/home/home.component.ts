@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,6 +13,13 @@ import { GroceryInventoryService, GroceryItem, GroceryStatus } from '../grocery-
 })
 export class HomeComponent implements OnInit {
   readonly groceryItems = signal<GroceryItem[]>([]);
+  readonly searchQuery = signal('');
+  readonly filteredGroceryItems = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    return query
+      ? this.groceryItems().filter((item) => item.name.toLowerCase().includes(query))
+      : this.groceryItems();
+  });
   readonly inventoryLoading = signal(true);
   readonly inventoryError = signal('');
   readonly savingItemId = signal<string | null>(null);
@@ -35,6 +42,12 @@ export class HomeComponent implements OnInit {
         this.inventoryLoading.set(false);
       },
     });
+  }
+
+  updateSearchQuery(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.searchQuery.set(event.target.value);
+    }
   }
 
   setItemStatus(item: GroceryItem, status: 'available' | 'need-supply'): void {

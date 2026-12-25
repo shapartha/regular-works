@@ -1,19 +1,16 @@
 <section class="home-shell">
   <div class="intro">
     <p class="eyebrow"><span></span> YOUR PERSONAL WORKSPACE</p>
-    <h1>Make today<br><span>count.</span></h1>
-    <p class="summary">A quieter place to keep your daily priorities and grocery inventory in view.</p>
     <nav class="home-actions" aria-label="Workspace sections">
-      <a mat-flat-button class="daily-link" routerLink="/daily-tasks">
+      <!-- <a mat-flat-button class="daily-link" routerLink="/daily-tasks">
         <mat-icon>arrow_forward</mat-icon>
         Daily Tasks
-      </a>
+      </a> -->
       <a mat-stroked-button class="inventory-link" routerLink="/grocery-inventory">
         <mat-icon>shopping_basket</mat-icon>
         Grocery Inventory
       </a>
     </nav>
-    <p class="note">One step at a time.</p>
   </div>
 
   <section class="home-inventory" aria-labelledby="home-inventory-title">
@@ -22,6 +19,17 @@
         <p class="eyebrow">KEEP IT STOCKED</p>
         <h2 id="home-inventory-title">Grocery Inventory</h2>
       </div>
+      @if (!inventoryLoading() && groceryItems().length > 0) {
+        <label class="inventory-search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            type="search"
+            aria-label="Search grocery inventory"
+            placeholder="Search items"
+            [value]="searchQuery()"
+            (input)="updateSearchQuery($event)">
+        </label>
+      }
     </header>
 
     @if (inventoryError()) {
@@ -32,11 +40,21 @@
       <p class="inventory-message" role="status">Loading grocery inventory...</p>
     } @else if (!inventoryError() && groceryItems().length === 0) {
       <p class="inventory-message">No grocery items yet. Add items from Grocery Inventory.</p>
+    } @else if (!inventoryError() && !inventoryLoading() && filteredGroceryItems().length === 0) {
+      <p class="inventory-message" role="status">No grocery items match "{{ searchQuery() }}".</p>
+      <a
+        mat-flat-button
+        class="add-search-result"
+        [routerLink]="['/grocery-inventory']"
+        [queryParams]="{ name: searchQuery().trim() }">
+        <mat-icon>add</mat-icon>
+        Add "{{ searchQuery().trim() }}"
+      </a>
     }
 
-    @if (!inventoryLoading() && groceryItems().length > 0) {
+    @if (!inventoryLoading() && filteredGroceryItems().length > 0) {
       <div class="home-inventory-list">
-        @for (item of groceryItems(); track item.id) {
+        @for (item of filteredGroceryItems(); track item.id) {
           <article class="home-inventory-item">
             <div class="item-copy">
               <h3>{{ item.name }}</h3>

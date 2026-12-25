@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute } from '@angular/router';
 import { GroceryInventoryService, GroceryItem, GroceryItemInput, GroceryStatus } from '../grocery-inventory.service';
 
 @Component({
@@ -29,9 +30,16 @@ export class GroceryInventoryComponent implements OnInit {
   };
   draft: GroceryItemInput = this.emptyDraft();
 
-  constructor(private readonly groceryInventoryService: GroceryInventoryService) {}
+  constructor(
+    private readonly groceryInventoryService: GroceryInventoryService,
+    private readonly route: ActivatedRoute,
+  ) {}
 
   ngOnInit(): void {
+    const itemName = this.route.snapshot.queryParamMap.get('name')?.trim();
+    if (itemName) {
+      this.draft = { ...this.draft, name: itemName, status: 'need-supply' };
+    }
     this.loadItems();
   }
 
