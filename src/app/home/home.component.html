@@ -19,7 +19,9 @@
         <p class="eyebrow">KEEP IT STOCKED</p>
         <h2 id="home-inventory-title">Grocery Inventory</h2>
       </div>
-      @if (!inventoryLoading() && groceryItems().length > 0) {
+    </header>
+    @if (!inventoryLoading() && groceryItems().length > 0) {
+      <div class="inventory-filters">
         <label class="inventory-search">
           <mat-icon aria-hidden="true">search</mat-icon>
           <input
@@ -29,8 +31,16 @@
             [value]="searchQuery()"
             (input)="updateSearchQuery($event)">
         </label>
-      }
-    </header>
+        <label class="inventory-status-filter">
+          <span>Status</span>
+          <select [value]="statusFilter()" (change)="updateStatusFilter($event)">
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
 
     @if (inventoryError()) {
       <p class="inventory-message inventory-error" role="alert">{{ inventoryError() }}</p>
@@ -41,7 +51,10 @@
     } @else if (!inventoryError() && groceryItems().length === 0) {
       <p class="inventory-message">No grocery items yet. Add items from Grocery Inventory.</p>
     } @else if (!inventoryError() && !inventoryLoading() && filteredGroceryItems().length === 0) {
-      <p class="inventory-message" role="status">No grocery items match "{{ searchQuery() }}".</p>
+      <p class="inventory-message" role="status">No grocery items match the selected filters.</p>
+    }
+
+    @if (!inventoryError() && !inventoryLoading() && searchQuery().trim() && nameMatchedItems().length === 0) {
       <a
         mat-flat-button
         class="add-search-result"

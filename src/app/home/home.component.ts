@@ -14,11 +14,18 @@ import { GroceryInventoryService, GroceryItem, GroceryStatus } from '../grocery-
 export class HomeComponent implements OnInit {
   readonly groceryItems = signal<GroceryItem[]>([]);
   readonly searchQuery = signal('');
-  readonly filteredGroceryItems = computed(() => {
+  readonly statusFilter = signal<GroceryStatus | 'all'>('all');
+  readonly nameMatchedItems = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
     return query
       ? this.groceryItems().filter((item) => item.name.toLowerCase().includes(query))
       : this.groceryItems();
+  });
+  readonly filteredGroceryItems = computed(() => {
+    const status = this.statusFilter();
+    return status === 'all'
+      ? this.nameMatchedItems()
+      : this.nameMatchedItems().filter((item) => item.status === status);
   });
   readonly inventoryLoading = signal(true);
   readonly inventoryError = signal('');
@@ -28,6 +35,12 @@ export class HomeComponent implements OnInit {
     'low-or-unavailable': 'Low or Unavailable',
     'need-supply': 'Need Supply',
   };
+  readonly statusOptions: { value: GroceryStatus | 'all'; label: string }[] = [
+    { value: 'all', label: 'All statuses' },
+    { value: 'available', label: this.statusLabels.available },
+    { value: 'low-or-unavailable', label: this.statusLabels['low-or-unavailable'] },
+    { value: 'need-supply', label: this.statusLabels['need-supply'] },
+  ];
 
   constructor(private readonly groceryInventoryService: GroceryInventoryService) {}
 
@@ -47,6 +60,16 @@ export class HomeComponent implements OnInit {
   updateSearchQuery(event: Event): void {
     if (event.target instanceof HTMLInputElement) {
       this.searchQuery.set(event.target.value);
+    }
+  }
+
+  updateStatusFilter(event: Event): void {
+    const select = event.target;
+    if (select instanceof HTMLSelectElement) {
+      const option = this.statusOptions.find(({ value }) => value === select.value);
+      if (option) {
+        this.statusFilter.set(option.value);
+      }
     }
   }
 
